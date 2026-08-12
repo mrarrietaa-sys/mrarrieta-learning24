@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>MRARRIETA.COM — First Letter Quiz</title>
+<style>
+  :root{
+    --navy-900:#0D2461;
+    --navy-800:#152C6E;
+    --navy-700:#1E3A8A;
+    --navy-600:#2A4BAE;
+    --blue-500:#3B5FD6;
+    --blue-100:#EAF0FD;
+    --blue-50:#F4F7FE;
+    --ink:#101636;
+    --ink-soft:#4A5170;
+    --line:#DCE3F7;
+    --white:#FFFFFF;
+    --radius-lg:20px;
+    --radius-md:14px;
+    --radius-sm:10px;
+    --shadow-soft:0 8px 24px rgba(13,36,97,0.08);
+    --shadow-card:0 2px 8px rgba(13,36,97,0.06);
+    --ease:cubic-bezier(.22,1,.36,1);
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:'Segoe UI', ui-sans-serif, -apple-system, BlinkMacSystemFont, "Inter", Roboto, Helvetica, Arial, sans-serif;
+    background:
+      radial-gradient(1200px 600px at 85% -10%, var(--blue-50), transparent 60%),
+      var(--white);
+    color:var(--ink);
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  .app{
+    max-width:640px;
+    margin:0 auto;
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    padding:24px 20px 40px;
+  }
+
+  /* ---------- Brand header ---------- */
+  .brand{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-bottom:28px;
+  }
+  .brand-mark{
+    width:34px;height:34px;border-radius:9px;
+    background:linear-gradient(135deg,var(--navy-900),var(--blue-500));
+    display:flex;align-items:center;justify-content:center;
+    color:#fff;font-weight:800;font-size:15px;letter-spacing:-0.5px;
+    flex-shrink:0;
+  }
+  .brand-name{
+    font-weight:800;
+    font-size:15px;
+    letter-spacing:0.4px;
+    color:var(--navy-900);
+  }
+
+  /* ---------- Screens ---------- */
+  .screen{ display:none; flex:1; flex-direction:column; }
+  .screen.active{ display:flex; }
+
+  /* ---------- Welcome screen ---------- */
+  #welcome{ justify-content:center; align-items:center; text-align:center; gap:0; }
+  .eyebrow{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    background:var(--blue-100);
+    color:var(--navy-700);
+    font-size:12px;
+    font-weight:700;
+    letter-spacing:0.6px;
+    padding:6px 14px;
+    border-radius:999px;
+    margin-bottom:22px;
+  }
+  .welcome-title{
+    font-size:38px;
+    font-weight:800;
+    color:var(--navy-900);
+    letter-spacing:-1px;
+    margin:0 0 14px;
+    line-height:1.05;
+  }
+  .welcome-sub{
+    font-size:18px;
+    font-weight:600;
+    color:var(--ink);
+    margin:0 0 8px;
+  }
+  .welcome-help{
+    font-size:14.5px;
+    color:var(--ink-soft);
+    max-width:360px;
+    margin:0 0 34px;
+    line-height:1.5;
+  }
+  .preview-row{
+    display:flex;
+    gap:8px;
+    margin-bottom:36px;
+    flex-wrap:wrap;
+    justify-content:center;
+  }
+  .preview-chip{
+    background:var(--white);
+    border:1.5px solid var(--line);
+    border-radius:8px;
+    padding:8px 14px;
+    font-size:15px;
+    font-weight:600;
+    color:var(--navy-800);
+    box-shadow:var(--shadow-card);
+  }
+
+  .btn{
+    appearance:none;
+    border:none;
+    cursor:pointer;
+    font-family:inherit;
+    font-weight:700;
+    letter-spacing:0.2px;
+    border-radius:999px;
+    transition:transform .18s var(--ease), box-shadow .18s var(--ease), background .18s var(--ease), opacity .18s var(--ease);
+  }
+  .btn-primary{
+    background:var(--navy-900);
+    color:#fff;
+    font-size:15.5px;
+    padding:16px 34px;
+    box-shadow:0 10px 24px rgba(13,36,97,0.25);
+  }
+  .btn-primary:hover:not(:disabled){ background:var(--navy-700); transform:translateY(-2px); box-shadow:0 14px 28px rgba(13,36,97,0.3); }
+  .btn-primary:active:not(:disabled){ transform:translateY(0); }
+  .btn-primary:disabled{ opacity:.35; cursor:not-allowed; transform:none; box-shadow:none; }
+  .btn-primary:focus-visible{ outline:3px solid var(--navy-700); outline-offset:2px; }
+
+  /* ---------- Activity header (progress) ---------- */
+  .activity-header{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-bottom:22px;
+    gap:16px;
+  }
+  .q-count{
+    font-size:12.5px;
+    font-weight:700;
+    color:var(--navy-800);
+    letter-spacing:0.4px;
+    white-space:nowrap;
+  }
+  .score{
+    font-size:12.5px;
+    font-weight:700;
+    color:var(--navy-800);
+    background:var(--blue-100);
+    padding:6px 12px;
+    border-radius:999px;
+    white-space:nowrap;
+  }
+  .dots{
+    display:flex;
+    gap:6px;
+    flex:1;
+    justify-content:center;
+    flex-wrap:wrap;
+  }
+  .dot{
+    width:8px;height:8px;border-radius:50%;
+    background:var(--line);
+    transition:background .3s var(--ease), transform .3s var(--ease);
+    flex-shrink:0;
+  }
+  .dot.correct{ background:var(--navy-700); }
+  .dot.wrong{ background:#7A85A8; }
+  .dot.current{ background:var(--navy-900); transform:scale(1.35); }
+
+  /* ---------- Activity card ---------- */
+  .card{
+    background:var(--white);
+    border:1px solid var(--line);
+    border-radius:var(--radius-lg);
+    box-shadow:var(--shadow-soft);
+    padding:28px 22px;
+    flex:1;
+    display:flex;
+    flex-direction:column;
+  }
+
+  .instruction{
+    font-size:13px;
+    font-weight:700;
+    color:var(--navy-700);
+    letter-spacing:0.4px;
+    text-transform:uppercase;
+    text-align:center;
+    margin-bottom:20px;
+  }
+
+  /* ---------- Word stage ---------- */
+  .word-stage{
+    background:var(--blue-50);
+    border:1px solid var(--line);
+    border-radius:var(--radius-md);
+    padding:30px 20px;
+    text-align:center;
+    margin-bottom:22px;
+  }
+  .word-emoji{
+    font-size:58px;
+    line-height:1;
+    margin-bottom:10px;
+    display:block;
+  }
+  .word-text{
+    font-size:26px;
+    font-weight:800;
+    color:var(--navy-900);
+    letter-spacing:.01em;
+  }
+
+  .question-text{
+    text-align:center;
+    font-size:16px;
+    font-weight:600;
+    color:var(--ink);
+    margin:0 0 22px;
+  }
+
+  /* ---------- Feedback banner ---------- */
+  .feedback{
+    display:none;
+    align-items:center;
+    gap:12px;
+    border-radius:var(--radius-md);
+    padding:14px 16px;
+    margin-bottom:18px;
+    animation:popIn .25s var(--ease);
+  }
+  .feedback.show{ display:flex; }
+  .feedback.correct{ background:var(--blue-100); border:1px solid var(--navy-600); }
+  .feedback.incorrect{ background:#F1F2F8; border:1px solid #B9C0DA; }
+  .feedback-icon{
+    width:30px;height:30px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    flex-shrink:0;
+    font-size:15px;
+    font-weight:800;
+    color:#fff;
+  }
+  .feedback.correct .feedback-icon{ background:var(--navy-900); }
+  .feedback.incorrect .feedback-icon{ background:#7A85A8; }
+  .feedback-text strong{
+    display:block;
+    font-size:14.5px;
+    color:var(--navy-900);
+    margin-bottom:1px;
+  }
+  .feedback-text span{
+    font-size:13px;
+    color:var(--ink-soft);
+  }
+
+  @keyframes popIn{
+    0%{ transform:scale(.9); opacity:0; }
+    100%{ transform:scale(1); opacity:1; }
+  }
+
+  /* ---------- Options ---------- */
+  .options-grid{
+    display:grid;
+    grid-template-columns:repeat(4, 1fr);
+    gap:10px;
+    margin-bottom:auto;
+  }
+
+  .option-btn{
+    appearance:none;
+    background:var(--white);
+    border:1.5px solid var(--line);
+    border-radius:var(--radius-sm);
+    font-size:24px;
+    font-weight:800;
+    font-family:inherit;
+    color:var(--navy-900);
+    cursor:pointer;
+    text-align:center;
+    box-shadow:var(--shadow-card);
+    aspect-ratio:1/1;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    transition:transform .15s var(--ease), box-shadow .15s var(--ease), border-color .15s var(--ease), background .15s var(--ease), color .15s var(--ease);
+    touch-action:manipulation;
+    user-select:none;
+  }
+
+  .option-btn:hover:not(:disabled){
+    border-color:var(--navy-600);
+    transform:translateY(-2px);
+    box-shadow:0 6px 14px rgba(13,36,97,0.12);
+  }
+  .option-btn:active:not(:disabled){ transform:translateY(0) scale(.97); }
+  .option-btn:focus-visible{ outline:3px solid var(--navy-600); outline-offset:2px; }
+
+  .option-btn:disabled{ cursor:default; }
+
+  .option-btn.selected-correct{
+    background:var(--navy-900);
+    border-color:var(--navy-900);
+    color:#fff;
+  }
+  .option-btn.selected-wrong{
+    background:#F1F2F8;
+    border-color:#7A85A8;
+    color:var(--ink-soft);
+    animation:shake .35s var(--ease);
+  }
+  .option-btn.reveal-correct{
+    border-color:var(--navy-700);
+    background:var(--blue-100);
+    color:var(--navy-900);
+  }
+  .option-btn.dim{
+    opacity:.5;
+  }
+
+  @keyframes shake{
+    0%,100%{ transform:translateX(0); }
+    25%{ transform:translateX(-6px); }
+    75%{ transform:translateX(6px); }
+  }
+
+  .actions{
+    margin-top:22px;
+  }
+  .actions .btn-primary{ width:100%; padding:16px 20px; font-size:15px; }
+
+  /* ---------- Final screen ---------- */
+  #final{ justify-content:center; align-items:center; text-align:center; }
+  .final-badge{
+    width:64px;height:64px;
+    border-radius:50%;
+    background:linear-gradient(135deg,var(--navy-900),var(--blue-500));
+    display:flex;align-items:center;justify-content:center;
+    font-size:28px;
+    margin-bottom:22px;
+    box-shadow:0 12px 26px rgba(13,36,97,0.28);
+  }
+  .final-title{
+    font-size:30px;
+    font-weight:800;
+    color:var(--navy-900);
+    letter-spacing:-0.6px;
+    margin:0 0 8px;
+  }
+  .final-sub{
+    font-size:15px;
+    color:var(--ink-soft);
+    margin:0 0 30px;
+  }
+  .score-panel{
+    background:var(--blue-50);
+    border:1px solid var(--line);
+    border-radius:var(--radius-lg);
+    padding:26px 32px;
+    margin-bottom:30px;
+    width:100%;
+    max-width:320px;
+  }
+  .score-panel-label{
+    font-size:11.5px;
+    font-weight:800;
+    letter-spacing:0.6px;
+    color:var(--navy-700);
+    margin-bottom:8px;
+  }
+  .score-panel-value{
+    font-size:44px;
+    font-weight:800;
+    color:var(--navy-900);
+    letter-spacing:-1px;
+    margin-bottom:14px;
+  }
+  .progress-track{
+    height:8px;
+    background:var(--line);
+    border-radius:999px;
+    overflow:hidden;
+  }
+  .progress-fill{
+    height:100%;
+    width:0%;
+    background:linear-gradient(90deg,var(--navy-800),var(--blue-500));
+    border-radius:999px;
+    transition:width 1s var(--ease);
+  }
+  #continueBtn{
+    width:100%;
+    max-width:340px;
+    padding:18px 24px;
+    font-size:16px;
+  }
+
+  @media (max-width:420px){
+    .welcome-title{ font-size:30px; }
+    .card{ padding:22px 16px; }
+    .final-title{ font-size:26px; }
+    .word-emoji{ font-size:48px; }
+    .word-text{ font-size:22px; }
+    .option-btn{ font-size:20px; }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation-duration:0.001ms !important; transition-duration:0.001ms !important; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="brand">
+    <div class="brand-mark">MA</div>
+    <div>
+      <div class="brand-name">MRARRIETA.COM</div>
+    </div>
+  </div>
+
+  <!-- WELCOME SCREEN -->
+  <section id="welcome" class="screen active">
+    <span class="eyebrow">INTERACTIVE ACTIVITY</span>
+    <h1 class="welcome-title">FIRST LETTER QUIZ</h1>
+    <p class="welcome-sub">What's the first letter?</p>
+    <p class="welcome-help">Look at the picture and the word, then choose the letter it starts with.</p>
+    <div class="preview-row">
+      <span class="preview-chip">🍎 apple</span>
+      <span class="preview-chip">🐱 cat</span>
+      <span class="preview-chip">🦓 zebra</span>
+    </div>
+    <button class="btn btn-primary" id="startBtn">START ACTIVITY →</button>
+  </section>
+
+  <!-- ACTIVITY SCREEN -->
+  <section id="activity" class="screen">
+    <div class="activity-header">
+      <span class="q-count" id="qCount">QUESTION 1 OF 10</span>
+      <div class="dots" id="dots"></div>
+      <span class="score" id="scoreBadge">SCORE: 0/10</span>
+    </div>
+
+    <div class="card">
+      <div class="instruction">Quiz</div>
+
+      <div class="word-stage">
+        <span class="word-emoji" id="wordEmoji">🍎</span>
+        <div class="word-text" id="wordText">apple</div>
+      </div>
+
+      <p class="question-text">What's the first letter?</p>
+
+      <div id="feedback" class="feedback">
+        <div class="feedback-icon" id="feedbackIcon">✓</div>
+        <div class="feedback-text">
+          <strong id="feedbackTitle">CORRECT!</strong>
+          <span id="feedbackSub">Great job!</span>
+        </div>
+      </div>
+
+      <div class="options-grid" id="optionsGrid" role="group" aria-label="Answer options"></div>
+
+      <div class="actions">
+        <button class="btn btn-primary" id="nextBtn" disabled>NEXT →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- FINAL SCREEN -->
+  <section id="final" class="screen">
+    <div class="final-badge">🎉</div>
+    <h1 class="final-title">GREAT JOB!</h1>
+    <p class="final-sub">You completed the First Letter Quiz.</p>
+
+    <div class="score-panel">
+      <div class="score-panel-label">YOUR SCORE</div>
+      <div class="score-panel-value" id="finalScore">0 / 10</div>
+      <div class="progress-track"><div class="progress-fill" id="finalProgress"></div></div>
+    </div>
+
+    <button class="btn btn-primary" id="continueBtn">TRY AGAIN</button>
+  </section>
+
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  // ---------- Original content: word bank + emoji (unchanged) ----------
+  var WORD_BANK = [
+    { word:"apple",     emoji:"🍎" },
+    { word:"ball",      emoji:"⚽" },
+    { word:"cat",       emoji:"🐱" },
+    { word:"dog",       emoji:"🐶" },
+    { word:"elephant",  emoji:"🐘" },
+    { word:"fish",      emoji:"🐟" },
+    { word:"guitar",    emoji:"🎸" },
+    { word:"house",     emoji:"🏠" },
+    { word:"ice cream", emoji:"🍦" },
+    { word:"jacket",    emoji:"🧥" },
+    { word:"kite",      emoji:"🪁" },
+    { word:"lion",      emoji:"🦁" },
+    { word:"monkey",    emoji:"🐵" },
+    { word:"nest",      emoji:"🪺" },
+    { word:"orange",    emoji:"🍊" },
+    { word:"pencil",    emoji:"✏️" },
+    { word:"queen",     emoji:"👑" },
+    { word:"rabbit",    emoji:"🐰" },
+    { word:"sun",       emoji:"☀️" },
+    { word:"tree",      emoji:"🌳" },
+    { word:"umbrella",  emoji:"☂️" },
+    { word:"van",       emoji:"🚐" },
+    { word:"watch",     emoji:"⌚" },
+    { word:"xylophone", emoji:"🎼" },
+    { word:"yo-yo",     emoji:"🪀" },
+    { word:"zebra",     emoji:"🦓" }
+  ];
+
+  var ALPHABET = "abcdefghijklmnopqrstuvwxyz".split("");
+  var QUESTIONS_PER_ROUND = 10;
+  var OPTIONS_PER_QUESTION = 4;
+
+  var state = {
+    session: [],
+    index: 0,
+    score: 0,
+    answered: false,
+    results: []
+  };
+
+  // ---- DOM refs ----
+  var welcomeScreen = document.getElementById('welcome');
+  var activityScreen = document.getElementById('activity');
+  var finalScreen = document.getElementById('final');
+
+  var startBtn = document.getElementById('startBtn');
+  var qCount = document.getElementById('qCount');
+  var dotsWrap = document.getElementById('dots');
+  var scoreBadge = document.getElementById('scoreBadge');
+
+  var wordEmoji = document.getElementById('wordEmoji');
+  var wordText = document.getElementById('wordText');
+  var optionsGrid = document.getElementById('optionsGrid');
+  var nextBtn = document.getElementById('nextBtn');
+
+  var feedback = document.getElementById('feedback');
+  var feedbackIcon = document.getElementById('feedbackIcon');
+  var feedbackTitle = document.getElementById('feedbackTitle');
+  var feedbackSub = document.getElementById('feedbackSub');
+
+  var finalScoreEl = document.getElementById('finalScore');
+  var finalProgress = document.getElementById('finalProgress');
+  var continueBtn = document.getElementById('continueBtn');
+
+  // ---- helpers (unchanged logic) ----
+  function shuffle(arr){
+    var a = arr.slice();
+    for (var i = a.length - 1; i > 0; i--){
+      var j = Math.floor(Math.random() * (i + 1));
+      var tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+    }
+    return a;
+  }
+
+  function buildOptions(correctLetter){
+    var distractors = shuffle(ALPHABET.filter(function(l){ return l !== correctLetter; }))
+      .slice(0, OPTIONS_PER_QUESTION - 1);
+    return shuffle([correctLetter].concat(distractors));
+  }
+
+  function buildSession(){
+    var chosenWords = shuffle(WORD_BANK).slice(0, QUESTIONS_PER_ROUND);
+    return chosenWords.map(function(item){
+      var correctLetter = item.word.trim().charAt(0).toLowerCase();
+      return {
+        word: item.word,
+        emoji: item.emoji,
+        correctLetter: correctLetter,
+        options: buildOptions(correctLetter)
+      };
+    });
+  }
+
+  function buildDots(){
+    dotsWrap.innerHTML = '';
+    for (var i = 0; i < state.session.length; i++){
+      var d = document.createElement('span');
+      d.className = 'dot';
+      dotsWrap.appendChild(d);
+    }
+  }
+
+  function updateHeader(){
+    qCount.textContent = 'QUESTION ' + (state.index + 1) + ' OF ' + state.session.length;
+    scoreBadge.textContent = 'SCORE: ' + state.score + '/' + state.session.length;
+    var dots = dotsWrap.children;
+    for (var i = 0; i < dots.length; i++){
+      dots[i].classList.remove('correct','wrong','current');
+      if (state.results[i] === 'correct') dots[i].classList.add('correct');
+      else if (state.results[i] === 'wrong') dots[i].classList.add('wrong');
+      else if (i === state.index) dots[i].classList.add('current');
+    }
+  }
+
+  function hideFeedback(){
+    feedback.classList.remove('show','correct','incorrect');
+  }
+
+  function showFeedback(isCorrect, correctLetter){
+    feedback.classList.add('show');
+    if (isCorrect){
+      feedback.classList.add('correct');
+      feedback.classList.remove('incorrect');
+      feedbackIcon.textContent = '✓';
+      feedbackTitle.textContent = 'CORRECT!';
+      feedbackSub.textContent = 'Great job!';
+    } else {
+      feedback.classList.add('incorrect');
+      feedback.classList.remove('correct');
+      feedbackIcon.textContent = '!';
+      feedbackTitle.textContent = 'NOT QUITE';
+      feedbackSub.textContent = 'The correct letter is: ' + correctLetter.toUpperCase();
+    }
+  }
+
+  function renderQuestion(){
+    state.answered = false;
+    hideFeedback();
+    nextBtn.disabled = true;
+    nextBtn.textContent = 'NEXT →';
+
+    var q = state.session[state.index];
+    wordEmoji.textContent = q.emoji;
+    wordText.textContent = q.word;
+
+    optionsGrid.innerHTML = '';
+    q.options.forEach(function(letter){
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'option-btn';
+      btn.textContent = letter.toUpperCase();
+      btn.setAttribute('data-letter', letter);
+      btn.addEventListener('click', function(){
+        handleAnswer(letter, btn, q.correctLetter);
+      });
+      optionsGrid.appendChild(btn);
+    });
+
+    updateHeader();
+  }
+
+  function handleAnswer(selectedLetter, button, correctLetter){
+    if (state.answered) return;
+    state.answered = true;
+
+    var allButtons = optionsGrid.querySelectorAll('.option-btn');
+    var isCorrect = selectedLetter === correctLetter;
+
+    allButtons.forEach(function(b){
+      b.disabled = true;
+      var letter = b.getAttribute('data-letter');
+      if (b === button && isCorrect){
+        b.classList.add('selected-correct');
+      } else if (b === button && !isCorrect){
+        b.classList.add('selected-wrong');
+      } else if (!isCorrect && letter === correctLetter){
+        b.classList.add('reveal-correct');
+      } else {
+        b.classList.add('dim');
+      }
+    });
+
+    state.results[state.index] = isCorrect ? 'correct' : 'wrong';
+    if (isCorrect) state.score += 1;
+
+    showFeedback(isCorrect, correctLetter);
+    updateHeader();
+
+    nextBtn.disabled = false;
+  }
+
+  function goNext(){
+    if (!state.answered) return;
+    if (state.index + 1 >= state.session.length){
+      finishActivity();
+    } else {
+      state.index += 1;
+      renderQuestion();
+    }
+  }
+
+  function finishActivity(){
+    activityScreen.classList.remove('active');
+    finalScreen.classList.add('active');
+    finalScoreEl.textContent = state.score + ' / ' + state.session.length;
+    var pct = Math.round((state.score / state.session.length) * 100);
+    finalProgress.style.width = '0%';
+    requestAnimationFrame(function(){
+      setTimeout(function(){ finalProgress.style.width = pct + '%'; }, 80);
+    });
+  }
+
+  function startActivity(){
+    state.session = buildSession();
+    state.index = 0;
+    state.score = 0;
+    state.results = [];
+    buildDots();
+    renderQuestion();
+  }
+
+  // ---- events ----
+  startBtn.addEventListener('click', function(){
+    welcomeScreen.classList.remove('active');
+    activityScreen.classList.add('active');
+    startActivity();
+  });
+
+  nextBtn.addEventListener('click', goNext);
+
+  continueBtn.addEventListener('click', function(){
+    finalScreen.classList.remove('active');
+    activityScreen.classList.add('active');
+    startActivity();
+  });
+
+})();
+</script>
+</body>
+</html>
